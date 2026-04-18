@@ -29,6 +29,7 @@ export interface AttachAgentOptions {
   sessionProjectRoot: string;
   sessionConfigPath: string;
   opencodeModel?: string;
+  claudeModel?: string;
 }
 
 /**
@@ -69,6 +70,7 @@ export async function attachAgentToWorktree(
     sessionProjectRoot,
     sessionConfigPath,
     opencodeModel,
+    claudeModel,
   } = options;
 
   if (!targetPane.worktreePath) {
@@ -168,6 +170,7 @@ export async function attachAgentToWorktree(
     codexHookEventFile,
     permissionMode: settings.permissionMode,
     opencodeModel,
+    claudeModel,
   });
 
   // Auto-approve trust prompts for Claude

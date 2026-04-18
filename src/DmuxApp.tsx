@@ -894,16 +894,26 @@ const DmuxApp: React.FC<DmuxAppProps> = ({
       return pane ? 1 : 0
     }
 
-    // If opencode is among the selected agents, show model picker
+    // Show model pickers for agents that support model selection
     let opencodeModel: string | undefined
     if (selectedAgents.includes("opencode")) {
       const pickedModel = await popupManager.launchOpenCodeModelPickerPopup(
         undefined,
         targetProjectRoot
       )
-      // null = cancelled (keep default), empty string = use default, non-empty = specific model
       if (pickedModel !== null && pickedModel !== "") {
         opencodeModel = pickedModel
+      }
+    }
+
+    let claudeModel: string | undefined
+    if (selectedAgents.includes("claude")) {
+      const pickedModel = await popupManager.launchClaudeModelPickerPopup(
+        undefined,
+        targetProjectRoot
+      )
+      if (pickedModel !== null && pickedModel !== "") {
+        claudeModel = pickedModel
       }
     }
 
@@ -913,6 +923,7 @@ const DmuxApp: React.FC<DmuxAppProps> = ({
       startPointBranch: createOptions?.startPointBranch,
       mergeTargetChain: createOptions?.mergeTargetChain,
       opencodeModel,
+      claudeModel,
     })
     return createdPanes.length
   }

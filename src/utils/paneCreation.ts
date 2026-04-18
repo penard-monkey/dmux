@@ -63,6 +63,7 @@ export interface CreatePaneOptions {
   sessionConfigPath?: string; // Shared dmux config file for the current session
   sessionProjectRoot?: string; // Session root that owns sidebar/welcome pane state
   opencodeModel?: string; // Model to use when agent is opencode (passed as -m flag)
+  claudeModel?: string;   // Model to use when agent is claude (passed as --model flag)
 }
 
 export interface CreatePaneResult {
@@ -105,6 +106,7 @@ export async function createPane(
     sessionConfigPath: optionsSessionConfigPath,
     sessionProjectRoot: optionsSessionProjectRoot,
     opencodeModel,
+    claudeModel,
   } = options;
   let { agent, projectRoot: optionsProjectRoot } = options;
 
@@ -605,7 +607,7 @@ export async function createPane(
         // Fall back to inline escaping if prompt file write fails
       }
 
-      const agentOptions = opencodeModel ? { opencodeModel } : undefined;
+      const agentOptions = (opencodeModel || claudeModel) ? { opencodeModel, claudeModel } : undefined;
       if (promptFilePath) {
         const promptBootstrap = buildPromptReadAndDeleteSnippet(promptFilePath);
         launchCommand = `${promptBootstrap}; ${buildInitialPromptCommand(
@@ -628,7 +630,7 @@ export async function createPane(
         );
       }
     } else {
-      launchCommand = buildAgentCommand(agent, settings.permissionMode, opencodeModel ? { opencodeModel } : undefined);
+      launchCommand = buildAgentCommand(agent, settings.permissionMode, (opencodeModel || claudeModel) ? { opencodeModel, claudeModel } : undefined);
     }
 
     if (agent === 'codex') {

@@ -512,6 +512,33 @@ export class PopupManager {
     }
   }
 
+  async launchClaudeModelPickerPopup(
+    defaultModel?: string,
+    projectRoot?: string
+  ): Promise<string | null> {
+    if (!this.checkPopupSupport()) return null
+
+    try {
+      const result = await this.launchPopup<string>(
+        "claudeModelPickerPopup.js",
+        [],
+        {
+          width: 60,
+          height: 12,
+          title: "Claude Code: Select Model",
+        },
+        { defaultModel: defaultModel ?? "" },
+        projectRoot
+      )
+
+      this.ignoreInputBriefly()
+      return this.handleResult(result) ?? null
+    } catch (error: any) {
+      this.showTempMessage(`Failed to launch popup: ${error.message}`)
+      return null
+    }
+  }
+
   async launchOpenCodeModelPickerPopup(
     defaultModel?: string,
     projectRoot?: string

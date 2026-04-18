@@ -475,12 +475,15 @@ export function getPermissionFlags(
 export function buildAgentCommand(
   agent: AgentName,
   permissionMode: PermissionMode | undefined,
-  options?: { opencodeModel?: string }
+  options?: { opencodeModel?: string; claudeModel?: string }
 ): string {
   const definition = AGENT_REGISTRY[agent];
   let baseCommand = definition.noPromptCommand || definition.promptCommand;
   if (agent === 'opencode' && options?.opencodeModel) {
     baseCommand = `${baseCommand} -m ${shellQuote(options.opencodeModel)}`;
+  }
+  if (agent === 'claude' && options?.claudeModel) {
+    baseCommand = `${baseCommand} --model ${shellQuote(options.claudeModel)}`;
   }
   return appendFlags(baseCommand, getPermissionFlags(agent, permissionMode));
 }
@@ -489,7 +492,7 @@ export function buildInitialPromptCommand(
   agent: AgentName,
   promptToken: string,
   permissionMode: PermissionMode | undefined,
-  options?: { opencodeModel?: string }
+  options?: { opencodeModel?: string; claudeModel?: string }
 ): string {
   const definition = AGENT_REGISTRY[agent];
   if (definition.promptTransport === 'send-keys') {
@@ -499,6 +502,9 @@ export function buildInitialPromptCommand(
   let commandBase = definition.promptCommand;
   if (agent === 'opencode' && options?.opencodeModel) {
     commandBase = `${commandBase} -m ${shellQuote(options.opencodeModel)}`;
+  }
+  if (agent === 'claude' && options?.claudeModel) {
+    commandBase = `${commandBase} --model ${shellQuote(options.claudeModel)}`;
   }
   const baseCommand = appendFlags(commandBase, getPermissionFlags(agent, permissionMode));
 
@@ -554,6 +560,7 @@ export async function launchAgentInPane(opts: {
   codexHookEventFile?: string;
   permissionMode?: '' | 'plan' | 'acceptEdits' | 'bypassPermissions';
   opencodeModel?: string;
+  claudeModel?: string;
 }): Promise<void> {
   const { paneId, agent, prompt, slug, projectRoot, permissionMode } = opts;
   const tmuxService = TmuxService.getInstance();
@@ -562,6 +569,7 @@ export async function launchAgentInPane(opts: {
   if (agent === 'claude') {
     const permissionFlags = getPermissionFlags('claude', permissionMode);
     const permissionSuffix = permissionFlags ? ` ${permissionFlags}` : '';
+    const modelFlag = opts.claudeModel ? ` --model ${shellQuote(opts.claudeModel)}` : '';
     let claudeCmd: string;
     if (hasInitialPrompt) {
       let promptFilePath: string | null = null;
@@ -573,17 +581,17 @@ export async function launchAgentInPane(opts: {
 
       if (promptFilePath) {
         const promptBootstrap = buildPromptReadAndDeleteSnippet(promptFilePath);
-        claudeCmd = `${promptBootstrap}; claude "$DMUX_PROMPT_CONTENT"${permissionSuffix}`;
+        claudeCmd = `${promptBootstrap}; claude${modelFlag} "$DMUX_PROMPT_CONTENT"${permissionSuffix}`;
       } else {
         const escapedPrompt = prompt
           .replace(/\\/g, '\\\\')
           .replace(/"/g, '\\"')
           .replace(/`/g, '\\`')
           .replace(/\$/g, '\\$');
-        claudeCmd = `claude "${escapedPrompt}"${permissionSuffix}`;
+        claudeCmd = `claude${modelFlag} "${escapedPrompt}"${permissionSuffix}`;
       }
     } else {
-      claudeCmd = `claude${permissionSuffix}`;
+      claudeCmd = `claude${modelFlag}${permissionSuffix}`;
     }
     await tmuxService.sendShellCommand(paneId, claudeCmd);
     await tmuxService.sendTmuxKeys(paneId, 'Enter');
