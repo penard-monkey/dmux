@@ -37,6 +37,10 @@ const REMOTE_MENU_TRIGGER_BINDINGS = [
   { key: 'M-M', noPrefix: true },
 ] as const;
 
+const REMOTE_NAV_FOCUS_BINDINGS = [
+  { key: 'M-z', noPrefix: true },
+] as const;
+
 const LEGACY_REMOTE_TRIGGER_BINDINGS = [
   { key: 'M-D', noPrefix: true },
 ] as const;
@@ -241,9 +245,18 @@ export function buildRemotePaneActionBindingCommands(): string[] {
   );
 }
 
+export function buildNavFocusBindingCommands(): string[] {
+  return REMOTE_NAV_FOCUS_BINDINGS.map(({ key, noPrefix }) =>
+    noPrefix
+      ? `bind-key -n ${key} run-shell "tmux select-pane -t #{@dmux_control_pane} 2>/dev/null || true"`
+      : `bind-key ${key} run-shell "tmux select-pane -t #{@dmux_control_pane} 2>/dev/null || true"`
+  );
+}
+
 export function buildRemotePaneActionCleanupCommands(): string[] {
   const commands = [
     ...REMOTE_MENU_TRIGGER_BINDINGS,
+    ...REMOTE_NAV_FOCUS_BINDINGS,
     ...LEGACY_REMOTE_TRIGGER_BINDINGS,
   ].map(({ key, noPrefix }) =>
     buildSafeTmuxCommand(

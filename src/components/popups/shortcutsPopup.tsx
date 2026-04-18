@@ -40,6 +40,7 @@ export const ShortcutsPopupApp: React.FC<ShortcutsPopupAppProps> = ({
 
   const shortcuts = [
     { key: 'Alt+Shift+M', description: 'Open the pane menu for the focused tmux pane' },
+    { key: 'Opt+Z', description: 'Return focus to the dmux navigation sidebar' },
     { key: 'j', description: 'Jump to selected pane' },
     { key: 'm', description: 'Open pane menu' },
     { key: 'x', description: 'Close selected pane' },
@@ -86,7 +87,7 @@ export const ShortcutsPopupApp: React.FC<ShortcutsPopupAppProps> = ({
         ))}
 
         <Box marginTop={1}>
-          <Text dimColor>Press Alt+Shift+M in any focused pane to open that pane&apos;s menu without returning to the sidebar. Press e for hooks, or Esc/? to close</Text>
+          <Text dimColor>Press Opt+Z to return to the sidebar, or Alt+Shift+M to open that pane&apos;s menu, from any focused pane. Press e for hooks, or Esc/? to close</Text>
         </Box>
       </Box>
     </PopupWrapper>

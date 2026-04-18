@@ -45,6 +45,7 @@ import {
 } from './utils/sidebarProjects.js';
 import { SettingsManager } from './utils/settingsManager.js';
 import {
+  buildNavFocusBindingCommands,
   buildRemotePaneActionBindingCommands,
   buildRemotePaneActionCleanupCommands,
   clearRemotePaneActions,
@@ -792,7 +793,10 @@ class Dmux {
         // Ignore stale binding cleanup errors during setup.
       }
 
-      const commands = buildRemotePaneActionBindingCommands().join(' \\; ');
+      const commands = [
+        ...buildRemotePaneActionBindingCommands(),
+        ...buildNavFocusBindingCommands(),
+      ].join(' \\; ');
       execSync(`tmux ${commands}`, { stdio: 'pipe' });
     } catch {
       LogService.getInstance().warn('Failed to set up remote pane action bindings', 'Setup');

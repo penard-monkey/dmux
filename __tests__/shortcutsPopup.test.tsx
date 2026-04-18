@@ -18,7 +18,7 @@ describe('ShortcutsPopupApp', () => {
 
     expect(output).toContain('[Alt+Shift+M]');
     expect(output).toContain('Open the pane menu for the focused tmux pane');
-    expect(output).toContain('Press Alt+Shift+M in any focused pane');
+    expect(output).toContain('Press Opt+Z to return to the sidebar');
     expect(output).not.toContain('[M-D]');
   });
 });

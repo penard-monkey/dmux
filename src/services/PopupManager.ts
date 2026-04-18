@@ -664,7 +664,7 @@ export class PopupManager {
     if (!this.checkPopupSupport()) return null
 
     try {
-      const popupHeight = this.config.isDevMode ? 22 : 21
+      const popupHeight = this.config.isDevMode ? 23 : 22
       const result = await this.launchPopup<{ action?: "hooks" }>(
         "shortcutsPopup.js",
         [],
