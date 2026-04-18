@@ -656,6 +656,15 @@ class Dmux {
 
     // Clean shutdown on app exit
     app.waitUntilExit().then(async () => {
+      // Kill the dmux-managed session so the user isn't left with a hanging tmux session.
+      // Only applies when we're running inside the session dmux created (names match).
+      if (inTmux && currentTmuxSessionName && currentTmuxSessionName === this.sessionName) {
+        try {
+          spawnSync('tmux', ['kill-session', '-t', currentTmuxSessionName], { stdio: 'pipe' });
+        } catch {
+          // Kill failed — fall through to process.exit
+        }
+      }
       process.exit(0);
     });
   }
@@ -1412,6 +1421,15 @@ class Dmux {
       setTimeout(() => {
         process.stdout.write('\x1b[2J\x1b[H');
         process.stdout.write('\n\n  dmux session ended.\n\n');
+        // Kill the dmux-managed session so the user isn't left with a hanging tmux session.
+        if (process.env.TMUX) {
+          const currentSession = this.getCurrentTmuxSessionName();
+          if (currentSession && currentSession === this.sessionName) {
+            try {
+              spawnSync('tmux', ['kill-session', '-t', currentSession], { stdio: 'pipe' });
+            } catch {}
+          }
+        }
         process.exit(0);
       }, 100);
     };
