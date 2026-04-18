@@ -26,6 +26,7 @@ interface CreateNewPaneOptions {
   skipAgentSelection?: boolean;
   startPointBranch?: string;
   mergeTargetChain?: MergeTargetReference[];
+  opencodeModel?: string;
 }
 
 const MAX_PARALLEL_PANE_CREATIONS = 4;
@@ -106,6 +107,7 @@ export default function usePaneCreation({
         mergeTargetChain: options.mergeTargetChain,
         sessionProjectRoot,
         sessionConfigPath: panesFile,
+        opencodeModel: agent === 'opencode' ? options.opencodeModel : undefined,
       },
       availableAgents
     );
@@ -154,7 +156,7 @@ export default function usePaneCreation({
     selectedAgents: AgentName[],
     options: Pick<
       CreateNewPaneOptions,
-      'existingPanes' | 'targetProjectRoot' | 'startPointBranch' | 'mergeTargetChain'
+      'existingPanes' | 'targetProjectRoot' | 'startPointBranch' | 'mergeTargetChain' | 'opencodeModel'
     > = {}
   ): Promise<DmuxPane[]> => {
     const panesForCreation = options.existingPanes ?? panes;
@@ -190,6 +192,7 @@ export default function usePaneCreation({
         targetProjectRoot: options.targetProjectRoot,
         startPointBranch: options.startPointBranch,
         mergeTargetChain: options.mergeTargetChain,
+        opencodeModel: options.opencodeModel,
       });
       createdByIndex[0] = firstPane;
 
@@ -216,6 +219,7 @@ export default function usePaneCreation({
               targetProjectRoot: options.targetProjectRoot,
               startPointBranch: options.startPointBranch,
               mergeTargetChain: options.mergeTargetChain,
+              opencodeModel: options.opencodeModel,
             });
             createdByIndex[agentResultIndex] = pane;
           } catch (error) {

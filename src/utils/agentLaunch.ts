@@ -474,27 +474,33 @@ export function getPermissionFlags(
 
 export function buildAgentCommand(
   agent: AgentName,
-  permissionMode: PermissionMode | undefined
+  permissionMode: PermissionMode | undefined,
+  options?: { opencodeModel?: string }
 ): string {
   const definition = AGENT_REGISTRY[agent];
-  const baseCommand = definition.noPromptCommand || definition.promptCommand;
+  let baseCommand = definition.noPromptCommand || definition.promptCommand;
+  if (agent === 'opencode' && options?.opencodeModel) {
+    baseCommand = `${baseCommand} -m ${shellQuote(options.opencodeModel)}`;
+  }
   return appendFlags(baseCommand, getPermissionFlags(agent, permissionMode));
 }
 
 export function buildInitialPromptCommand(
   agent: AgentName,
   promptToken: string,
-  permissionMode: PermissionMode | undefined
+  permissionMode: PermissionMode | undefined,
+  options?: { opencodeModel?: string }
 ): string {
   const definition = AGENT_REGISTRY[agent];
   if (definition.promptTransport === 'send-keys') {
-    return buildAgentCommand(agent, permissionMode);
+    return buildAgentCommand(agent, permissionMode, options);
   }
 
-  const baseCommand = appendFlags(
-    definition.promptCommand,
-    getPermissionFlags(agent, permissionMode)
-  );
+  let commandBase = definition.promptCommand;
+  if (agent === 'opencode' && options?.opencodeModel) {
+    commandBase = `${commandBase} -m ${shellQuote(options.opencodeModel)}`;
+  }
+  const baseCommand = appendFlags(commandBase, getPermissionFlags(agent, permissionMode));
 
   if (definition.promptTransport === 'stdin') {
     return `printf '%s\\n' ${promptToken} | ${baseCommand}`;
@@ -547,6 +553,7 @@ export async function launchAgentInPane(opts: {
   dmuxPaneId?: string;
   codexHookEventFile?: string;
   permissionMode?: '' | 'plan' | 'acceptEdits' | 'bypassPermissions';
+  opencodeModel?: string;
 }): Promise<void> {
   const { paneId, agent, prompt, slug, projectRoot, permissionMode } = opts;
   const tmuxService = TmuxService.getInstance();
@@ -609,6 +616,7 @@ export async function launchAgentInPane(opts: {
     await tmuxService.sendShellCommand(paneId, codexCmd);
     await tmuxService.sendTmuxKeys(paneId, 'Enter');
   } else if (agent === 'opencode') {
+    const modelFlag = opts.opencodeModel ? ` -m ${shellQuote(opts.opencodeModel)}` : '';
     let opencodeCmd: string;
     if (hasInitialPrompt) {
       let promptFilePath: string | null = null;
@@ -620,17 +628,17 @@ export async function launchAgentInPane(opts: {
 
       if (promptFilePath) {
         const promptBootstrap = buildPromptReadAndDeleteSnippet(promptFilePath);
-        opencodeCmd = `${promptBootstrap}; opencode --prompt "$DMUX_PROMPT_CONTENT"`;
+        opencodeCmd = `${promptBootstrap}; opencode${modelFlag} --prompt "$DMUX_PROMPT_CONTENT"`;
       } else {
         const escapedPrompt = prompt
           .replace(/\\/g, '\\\\')
           .replace(/"/g, '\\"')
           .replace(/`/g, '\\`')
           .replace(/\$/g, '\\$');
-        opencodeCmd = `opencode --prompt "${escapedPrompt}"`;
+        opencodeCmd = `opencode${modelFlag} --prompt "${escapedPrompt}"`;
       }
     } else {
-      opencodeCmd = 'opencode';
+      opencodeCmd = `opencode${modelFlag}`;
     }
     await tmuxService.sendShellCommand(paneId, opencodeCmd);
     await tmuxService.sendTmuxKeys(paneId, 'Enter');

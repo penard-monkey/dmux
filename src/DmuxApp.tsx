@@ -894,11 +894,25 @@ const DmuxApp: React.FC<DmuxAppProps> = ({
       return pane ? 1 : 0
     }
 
+    // If opencode is among the selected agents, show model picker
+    let opencodeModel: string | undefined
+    if (selectedAgents.includes("opencode")) {
+      const pickedModel = await popupManager.launchOpenCodeModelPickerPopup(
+        undefined,
+        targetProjectRoot
+      )
+      // null = cancelled (keep default), empty string = use default, non-empty = specific model
+      if (pickedModel !== null && pickedModel !== "") {
+        opencodeModel = pickedModel
+      }
+    }
+
     const createdPanes = await createPanesForAgentsHook(prompt, selectedAgents, {
       existingPanes: panes,
       targetProjectRoot,
       startPointBranch: createOptions?.startPointBranch,
       mergeTargetChain: createOptions?.mergeTargetChain,
+      opencodeModel,
     })
     return createdPanes.length
   }

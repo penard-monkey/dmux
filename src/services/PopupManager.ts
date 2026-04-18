@@ -512,6 +512,34 @@ export class PopupManager {
     }
   }
 
+  async launchOpenCodeModelPickerPopup(
+    defaultModel?: string,
+    projectRoot?: string
+  ): Promise<string | null> {
+    if (!this.checkPopupSupport()) return null
+
+    try {
+      const result = await this.launchPopup<string>(
+        "openCodeModelPickerPopup.js",
+        [],
+        {
+          width: 72,
+          height: 20,
+          title: "OpenCode: Select Model",
+        },
+        { defaultModel: defaultModel ?? "" },
+        projectRoot
+      )
+
+      // null = cancelled (use default), empty string = explicitly chose default
+      this.ignoreInputBriefly()
+      return this.handleResult(result) ?? null
+    } catch (error: any) {
+      this.showTempMessage(`Failed to launch popup: ${error.message}`)
+      return null
+    }
+  }
+
   async launchHooksPopup(
     onEditHooks: () => Promise<void>,
     projectRoot?: string

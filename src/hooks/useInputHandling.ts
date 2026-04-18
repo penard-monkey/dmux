@@ -923,6 +923,19 @@ export function useInputHandling(params: UseInputHandlingParams) {
       selectedAgents = agents
     }
 
+    // If opencode is among the selected agents, show model picker
+    let opencodeModel: string | undefined
+    if (selectedAgents.includes("opencode")) {
+      const pickedModel = await popupManager.launchOpenCodeModelPickerPopup(
+        undefined,
+        targetProjectRoot
+      )
+      // null = cancelled (keep default), empty string = use default, non-empty = specific model
+      if (pickedModel !== null && pickedModel !== "") {
+        opencodeModel = pickedModel
+      }
+    }
+
     // Prompt input
     const promptValue = await popupManager.launchNewPanePopup(targetProjectRoot)
     if (!promptValue) return
@@ -948,6 +961,7 @@ export function useInputHandling(params: UseInputHandlingParams) {
             existingPanes: [...panes, ...createdPanes],
             sessionProjectRoot: projectRoot,
             sessionConfigPath: panesFile,
+            opencodeModel: agent === "opencode" ? opencodeModel : undefined,
           })
           createdPanes.push(result.pane)
         } catch {

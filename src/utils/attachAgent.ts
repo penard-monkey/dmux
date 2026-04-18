@@ -28,6 +28,7 @@ export interface AttachAgentOptions {
   existingPanes: DmuxPane[];
   sessionProjectRoot: string;
   sessionConfigPath: string;
+  opencodeModel?: string;
 }
 
 /**
@@ -67,6 +68,7 @@ export async function attachAgentToWorktree(
     existingPanes,
     sessionProjectRoot,
     sessionConfigPath,
+    opencodeModel,
   } = options;
 
   if (!targetPane.worktreePath) {
@@ -165,6 +167,7 @@ export async function attachAgentToWorktree(
     dmuxPaneId,
     codexHookEventFile,
     permissionMode: settings.permissionMode,
+    opencodeModel,
   });
 
   // Auto-approve trust prompts for Claude
