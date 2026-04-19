@@ -16,6 +16,7 @@ import {
   installCodexPaneHooks,
 } from '../utils/codexHooks.js';
 import { getPaneTmuxTitle } from '../utils/paneTitle.js';
+import { markPaneConfirmedLive } from './usePaneSync.js';
 import {
   getVisiblePanes,
   syncHiddenStateFromCurrentWindow,
@@ -291,6 +292,9 @@ export async function recreateKilledWorktreePanes(
       if (paneIndex !== -1) {
         updatedPanes[paneIndex] = { ...pane, paneId: newPaneId };
       }
+
+      // Mark as confirmed live so it remains eligible for auto-recreation mid-session
+      markPaneConfirmedLive(pane.id);
 
       // Send a message to the pane indicating it was restored
       await tmuxService.sendKeys(newPaneId, `"echo '# Pane restored: ${pane.slug}'" Enter`);

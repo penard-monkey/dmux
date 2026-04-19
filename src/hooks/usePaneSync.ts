@@ -14,6 +14,23 @@ import { normalizeSidebarProjects } from '../utils/sidebarProjects.js';
 import { syncPaneColorThemes } from '../utils/paneColors.js';
 
 /**
+ * Tracks pane IDs (DmuxPane.id) that were confirmed live in tmux at initial load
+ * or were successfully recreated during the session.
+ * Only panes in this set are eligible for auto-recreation when they go missing.
+ * Panes that were already stale when dmux started (e.g. from a previous closed
+ * session) are excluded to prevent spurious recreation on every navigation event.
+ */
+const _confirmedLiveAtStartup = new Set<string>();
+
+/**
+ * Marks a pane as confirmed live (called after successful recreation so the pane
+ * remains eligible for future auto-recreation within the same session).
+ */
+export function markPaneConfirmedLive(paneId: string): void {
+  _confirmedLiveAtStartup.add(paneId);
+}
+
+/**
  * Enforces that tmux pane titles match the encoded config title for each pane.
  * This keeps rebinding stable while allowing a separate user-facing display name.
  */
@@ -188,6 +205,18 @@ export function rebindAndFilterPanes(
     return rebound;
   });
 
+  // During initial load, record which worktree panes are actually live in tmux.
+  // Only these panes are eligible for auto-recreation if they disappear later.
+  // Panes that are already stale at startup (e.g. leftover from a previous closed
+  // session) must not be auto-recreated on every focus/navigation event.
+  if (isInitialLoad) {
+    for (const pane of reboundPanes) {
+      if (pane.worktreePath && allPaneIds.length > 0 && allPaneIds.includes(pane.paneId)) {
+        _confirmedLiveAtStartup.add(pane.id);
+      }
+    }
+  }
+
   // Filter out dead shell panes, keep worktree panes
   const activePanes = reboundPanes.filter(pane => {
     // If we have tmux data and this pane is not found
@@ -222,8 +251,10 @@ export function rebindAndFilterPanes(
         return false;
       }
 
-      // For worktree panes after initial load, queue them for recreation
-      if (!isInitialLoad && pane.worktreePath) {
+      // For worktree panes after initial load, queue them for recreation only if
+      // they were confirmed live in tmux at startup. Panes with stale IDs from a
+      // previous session must not be auto-recreated on every navigation/focus event.
+      if (!isInitialLoad && pane.worktreePath && _confirmedLiveAtStartup.has(pane.id)) {
         LogService.getInstance().debug(
           `Worktree pane ${pane.id} (${pane.slug}) was killed, will recreate it`,
           'shellDetection'
