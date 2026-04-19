@@ -307,9 +307,9 @@ export async function createPane(
       if (isFirstContentPane) {
         paneInfo = setupSidebarLayout(controlPaneId, projectRoot);
       } else {
-        const dmuxPaneIds = existingPanes.map(p => p.paneId);
-        const targetPane = dmuxPaneIds[dmuxPaneIds.length - 1];
-        paneInfo = splitPane({ targetPane, cwd: projectRoot });
+        // Don't retry with the same stale targetPane — split without a target
+        // so tmux falls back to the currently active pane
+        paneInfo = splitPane({ cwd: projectRoot });
       }
     } else {
       // Different error, re-throw
